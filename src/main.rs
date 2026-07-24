@@ -17,17 +17,21 @@ enum Instruction{
     GreaterThan,
     LessThan,
     Not,
+    Store(i32),
+    Load(i32),
 }
 
 fn main() {
     let mut stack: Vec<i32> = Vec::new();
+    let mut memory = vec![0; 256];
     let mut ip = 0;
     let program = vec![
-        Instruction::Push(5),
-        Instruction::Push(8),
-        Instruction::LessThan,
+        Instruction::Push(42),
+        Instruction::Store(0),
+        Instruction::Load(0),
         Instruction::Print,
         Instruction::Halt,
+
     ];
     while ip < program.len() {
         match &program[ip]{
@@ -145,6 +149,16 @@ fn main() {
                 } else {
                     stack.push(0);
                 }
+                ip += 1;
+            }
+            Instruction::Store(index) => {
+                let popped_value = stack.pop().unwrap();
+                memory[*index as usize] = popped_value;
+                ip += 1;
+            }
+            Instruction::Load(index) => {
+                let memory_index = memory[*index as usize];
+                stack.push(memory_index);
                 ip += 1;
             }
             _ => {}
