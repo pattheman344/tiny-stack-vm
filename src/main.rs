@@ -25,14 +25,152 @@ fn main() {
     let mut stack: Vec<i32> = Vec::new();
     let mut memory = vec![0; 256];
     let mut ip = 0;
-    let program = vec![
-        Instruction::Push(42),
-        Instruction::Store(0),
-        Instruction::Load(0),
-        Instruction::Print,
-        Instruction::Halt,
+    let mut program: Vec<Instruction> = Vec::new();
+    let source = "
+    push 10
+    push 5
+    add
+    dup
+    print
 
-    ];
+    push 3
+    sub
+    dup
+    print
+
+    push 2
+    mul
+    dup
+    print
+
+    push 6
+    div
+    dup
+    print
+
+    neg
+    dup
+    print
+
+    store 0
+    load 0
+    push -4
+    eq
+    dup
+    print
+
+    not
+    print
+
+    push 8
+    push 5
+    gt
+    print
+
+    push 5
+    push 8
+    lt
+    print
+
+    push 1
+    push 2
+    swap
+    sub
+    print
+
+    push 999
+    pop
+
+    push 1
+    jz 48
+    push 111
+    print
+    jmp 50
+    push 222
+    print
+
+    push 0
+    jz 55
+    push 333
+    print
+    jmp 57
+    push 444
+    print
+
+    halt
+    ";
+    for line in source.lines() {
+        let tokens: Vec<&str> = line.split_whitespace().collect();
+        if tokens.is_empty() {
+            continue;
+        }
+        let instruction =  match tokens[0] {
+            "push" => {
+                let parsed_number: i32 = tokens[1].parse().unwrap();
+                Instruction::Push(parsed_number)
+            }
+            "add" => {
+                Instruction::Add
+            }
+            "print" => {
+                Instruction::Print
+            }
+            "halt" => {
+                Instruction::Halt
+            }
+            "sub" => {
+                Instruction::Subtract
+            }
+            "mul" => {
+                Instruction::Multiply
+            }
+            "div" => {
+                Instruction::Divide
+            }
+            "neg" => {
+                Instruction::Negate
+            }
+            "dup" => {
+                Instruction::Duplicate
+            }
+            "swap" => {
+                Instruction::Swap
+            }
+            "pop" => {
+                Instruction::Pop
+            }
+            "jmp" => {
+                let parsed_number: i32 = tokens[1].parse().unwrap();
+                Instruction::Jump(parsed_number)
+            }
+            "jz" => {
+                let parsed_number: usize = tokens[1].parse().unwrap();
+                Instruction::JumpIfZero(parsed_number)
+            }
+            "eq" => {
+                Instruction::Equal
+            }
+            "gt" => {
+                Instruction::GreaterThan
+            }
+            "lt" => {
+                Instruction::LessThan
+            }
+            "not" => {
+                Instruction::Not
+            }
+            "store" => {
+                let parsed_number: i32 = tokens[1].parse().unwrap();
+                Instruction::Store(parsed_number)
+            }
+            "load" => {
+                let parsed_number: i32 = tokens[1].parse().unwrap();
+                Instruction::Load(parsed_number)
+            }
+            _ => panic!("Unknown instruction")
+        };
+        program.push(instruction);
+    }
     while ip < program.len() {
         match &program[ip]{
             Instruction::Push(value) => {
@@ -83,18 +221,19 @@ fn main() {
                 ip += 1;
             }
             Instruction::Duplicate => {
-                let duplicate_value = stack.last().unwrap();
-                stack.push(*duplicate_value);
                 if stack.is_empty() {
                     panic!("Duplicate needs one value !");
+                } else {
+                    let duplicate_value = stack.last().unwrap();
+                    stack.push(*duplicate_value);
                 }
                 ip += 1;
             }
             Instruction::Swap => {
                 let value1 = stack.pop().unwrap();
                 let value2 = stack.pop().unwrap();
-                stack.push(value2);
                 stack.push(value1);
+                stack.push(value2);
                 ip += 1;
             }
             Instruction::Pop => {
@@ -161,7 +300,6 @@ fn main() {
                 stack.push(memory_index);
                 ip += 1;
             }
-            _ => {}
         }
     }
 }
