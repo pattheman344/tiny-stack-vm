@@ -40,7 +40,6 @@ fn main() {
             continue;
         } else if clean_line.ends_with(":") {
             let label = clean_line.trim_end_matches(':');
-            println!("Found label: {}, Instruction Index: {}", label, instruction_index);
             label_hash_map.insert(String::from(label), instruction_index);
         } else {
             instruction_index += 1;
