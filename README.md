@@ -117,10 +117,15 @@ IP: 2, Result: 1
 
 ## How it works
 
-The source file is read twice. The first pass finds labels and records their
-instruction positions. The second pass turns each line into an `Instruction`.
-The VM then runs those instructions while keeping track of the stack, memory,
-and instruction pointer.
+The code is split into four Rust source files:
+
+- `src/main.rs` reads `program.pasm`, passes it to the assembler, and starts the VM.
+- `src/assembler.rs` assembles the source in two passes. The first pass finds
+  labels and records their instruction positions, and the second pass turns
+  each line into an `Instruction`.
+- `src/instruction.rs` defines the VM's instruction set.
+- `src/vm.rs` runs the assembled instructions while keeping track of the stack,
+  memory, and instruction pointer.
 
 Most operations remove their inputs from the stack and push the result back.
 `print`, `store`, and `jz` also remove the value they use.

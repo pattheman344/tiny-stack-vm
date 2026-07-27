@@ -1,0 +1,22 @@
+#[derive(Debug)]
+pub(crate) enum Instruction{
+    Push(i32),
+    Add,
+    Print,
+    Halt,
+    Subtract,
+    Multiply,
+    Divide,
+    Negate,
+    Duplicate,
+    Swap,
+    Pop,
+    Jump(i32),
+    JumpIfZero(usize),
+    Equal,
+    GreaterThan,
+    LessThan,
+    Not,
+    Store(i32),
+    Load(i32),
+}
