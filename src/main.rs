@@ -5,7 +5,7 @@ use lexer::{Lexer, Token};
 use parser::Parser;
 
 fn main() {
-    let source = String::from("print 32");
+    let source = String::from("print 12 + 3 ");
     let mut lexer = Lexer::new(source);
 
     let mut tokens = Vec::new();

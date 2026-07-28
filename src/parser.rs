@@ -3,6 +3,15 @@ use crate::lexer::Token;
 #[derive(Debug, PartialEq)]
 pub enum Expression {
     Number(i32),
+    Binary(Box<Expression>, BinaryOperator, Box<Expression>,),
+}
+
+#[derive(Debug, PartialEq)]
+pub enum BinaryOperator {
+    Add,
+    Subtract,
+    Multiply,
+    Divide,
 }
 
 #[derive(Debug, PartialEq)]
@@ -43,6 +52,25 @@ impl Parser {
     }
 
     pub fn parse_expression(&mut self) -> Expression {
+        let left = self.parse_number();
+        let operator = match self.tokens[self.position] {
+            Token::Plus => Some(BinaryOperator::Add),
+            Token::Minus => Some(BinaryOperator::Subtract),
+            Token::Star => Some(BinaryOperator::Multiply),
+            Token::Slash => Some(BinaryOperator::Divide),
+            _ => None,
+        };
+        if let Some(operator) = operator {
+            self.position += 1;
+            let right = self.parse_number();
+
+            Expression::Binary(Box::new(left), operator, Box::new(right))
+        } else {
+            left
+        }
+    }
+
+    pub fn parse_number(&mut self) -> Expression {
         let current = &self.tokens[self.position];
         match current {
             Token::Number(value) => {
