@@ -3,10 +3,11 @@ mod parser;
 
 use lexer::{Lexer, Token};
 use parser::Parser;
+use std::fs;
 
 fn main() {
-    let source = String::from("print 12 + 3 ");
-    let mut lexer = Lexer::new(source);
+    let source = fs::read_to_string("program.pat");
+    let mut lexer = Lexer::new(source.expect("couldn't find program.pasm"));
 
     let mut tokens = Vec::new();
 

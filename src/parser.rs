@@ -52,31 +52,59 @@ impl Parser {
     }
 
     pub fn parse_expression(&mut self) -> Expression {
-        let left = self.parse_number();
-        let operator = match self.tokens[self.position] {
-            Token::Plus => Some(BinaryOperator::Add),
-            Token::Minus => Some(BinaryOperator::Subtract),
-            Token::Star => Some(BinaryOperator::Multiply),
-            Token::Slash => Some(BinaryOperator::Divide),
-            _ => None,
-        };
-        if let Some(operator) = operator {
-            self.position += 1;
-            let right = self.parse_number();
-
-            Expression::Binary(Box::new(left), operator, Box::new(right))
-        } else {
-            left
-        }
+        self.parse_addition()
     }
 
-    pub fn parse_number(&mut self) -> Expression {
+    pub fn parse_addition(&mut self) -> Expression {
+        let mut left = self.parse_multiplication();
+
+        while (self.tokens[self.position] == Token::Plus) || (self.tokens[self.position] == Token::Minus) {
+            let operator = match self.tokens[self.position] {
+                Token::Plus => BinaryOperator::Add,
+                Token::Minus => BinaryOperator::Subtract,
+                _ => unreachable!(),
+            };
+            self.position += 1;
+            let right = self.parse_multiplication();
+            left = Expression::Binary(Box::new(left), operator, Box::new(right));
+        }
+
+        left
+    }
+
+    pub fn parse_multiplication(&mut self) -> Expression {
+        let mut left = self.parse_primary();
+
+        while (self.tokens[self.position] == Token::Star) || (self.tokens[self.position] == Token::Slash) {
+            let operator = match self.tokens[self.position] {
+                Token::Star => BinaryOperator::Multiply,
+                Token::Slash => BinaryOperator::Divide,
+                _ => unreachable!(),
+            };
+            self.position += 1;
+            let right = self.parse_primary();
+            left = Expression::Binary(Box::new(left), operator, Box::new(right));
+        }
+        left
+    }
+
+
+    pub fn parse_primary(&mut self) -> Expression {
         let current = &self.tokens[self.position];
         match current {
             Token::Number(value) => {
                 let value = *value;
                 self.position += 1;
                 Expression::Number(value)
+            }
+            Token::LeftParentheses => {
+                self.position += 1;
+                let expression = self.parse_expression();
+
+                if self.tokens[self.position] == Token::RightParentheses {
+                    self.position += 1;
+                }
+                expression
             }
             _ => panic!("Expected a number"),
         }
