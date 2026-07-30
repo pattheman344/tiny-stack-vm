@@ -101,9 +101,10 @@ impl Parser {
                 self.position += 1;
                 let expression = self.parse_expression();
 
-                if self.tokens[self.position] == Token::RightParentheses {
-                    self.position += 1;
+                if self.tokens[self.position] != Token::RightParentheses {
+                    panic!("Expected ')'");
                 }
+                self.position += 1;
                 expression
             }
             _ => panic!("Expected a number"),
