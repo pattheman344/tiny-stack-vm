@@ -1,18 +1,39 @@
-mod lexer;
-mod parser;
+mod assembler;
 mod compiler;
 mod instruction;
+mod lexer;
+mod parser;
 mod vm;
 
+use compiler::compile_program;
 use lexer::{Lexer, Token};
 use parser::Parser;
-use compiler::*;
+use std::env;
 use std::fs;
+use std::path::Path;
 
 fn main() {
-    let source = fs::read_to_string("program.pat");
-    let mut lexer = Lexer::new(source.expect("couldn't find program.pasm"));
+    let file_path = env::args()
+        .nth(1)
+        .unwrap_or_else(|| String::from("program.pat"));
+    let source = fs::read_to_string(&file_path)
+        .unwrap_or_else(|error| panic!("Failed to read {file_path}: {error}"));
 
+    let program = match Path::new(&file_path)
+        .extension()
+        .and_then(|extension| extension.to_str())
+    {
+        Some("pat") => compile_pat(source),
+        Some("pasm") => assembler::assemble(&source),
+        _ => panic!("Expected a .pat or .pasm input file"),
+    };
+
+    let vm = vm::run(program);
+    println!("{:#?}", vm);
+}
+
+fn compile_pat(source: String) -> Vec<instruction::Instruction> {
+    let mut lexer = Lexer::new(source);
     let mut tokens = Vec::new();
 
     loop {
@@ -28,8 +49,5 @@ fn main() {
 
     let mut parser = Parser::new(tokens);
     let program = parser.parse_program();
-    let compiled_program = compile_program(program);
-    let vm = vm::run(compiled_program);
-
-    println!("{:#?}", vm);
+    compile_program(program)
 }
