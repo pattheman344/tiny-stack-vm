@@ -1,8 +1,12 @@
 mod lexer;
 mod parser;
+mod compiler;
+mod instruction;
+mod vm;
 
 use lexer::{Lexer, Token};
 use parser::Parser;
+use compiler::*;
 use std::fs;
 
 fn main() {
@@ -24,6 +28,8 @@ fn main() {
 
     let mut parser = Parser::new(tokens);
     let program = parser.parse_program();
+    let compiled_program = compile_program(program);
+    let vm = vm::run(compiled_program);
 
-    println!("{:#?}", program);
+    println!("{:#?}", vm);
 }
